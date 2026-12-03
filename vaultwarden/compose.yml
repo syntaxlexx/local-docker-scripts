@@ -1,0 +1,13 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: ${VAULTWARDEN_CONTAINER_NAME:-vaultwarden}
+    restart: unless-stopped
+    environment:
+      - DOMAIN=${VAULTWARDEN_DOMAIN:-https://vault.example.com}
+      - SIGNUPS_ALLOWED=${VAULTWARDEN_SIGNUPS_ALLOWED:-false}        # set true, make your account, set back
+      - ADMIN_TOKEN=${VAULTWARDEN_ADMIN_TOKEN}
+    volumes:
+      - ./vaultwarden/data:/data
+    ports:
+      - "${VAULTWARDEN_PORT:-8080}:80"
