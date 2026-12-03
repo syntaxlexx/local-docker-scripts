@@ -1,0 +1,21 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: ${UPTIME_KUMA_CONTAINER_NAME:-uptime-kuma}
+    restart: unless-stopped
+    ports:
+      - "${UPTIME_KUMA_PORT:-3001}:3001"
+    volumes:
+      - uptime_kuma_data:/app/data
+    networks:
+      - uptime_kuma_network
+
+volumes:
+  uptime_kuma_data:
+    driver: local
+    name: ${UPTIME_KUMA_VOLUME_NAME:-uptime_kuma_data}
+
+networks:
+  uptime_kuma_network:
+    driver: bridge
+    name: ${UPTIME_KUMA_NETWORK_NAME:-uptime_kuma_network}

@@ -1,0 +1,17 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10
+    container_name: ${JELLYFIN_CONTAINER_NAME:-jellyfin}
+    restart: unless-stopped
+    user: "${JELLYFIN_UID:-1000}:${JELLYFIN_GID:-1000}"
+    volumes:
+      - ${JELLYFIN_CONFIG_PATH:-./jellyfin/config}:/config
+      - ${JELLYFIN_CACHE_PATH:-./jellyfin/cache}:/cache
+      - ${JELLYFIN_FILMS_PATH:-/srv/media/films}:/media/films:ro
+      - ${JELLYFIN_TV_PATH:-/srv/media/tv}:/media/tv:ro
+    ports:
+      - "${JELLYFIN_PORT:-8096}:8096"
+    devices:
+      - ${JELLYFIN_GPU_DEVICE:-/dev/dri}:/dev/dri
+    environment:
+      TZ: ${TZ:-America/New_York}
