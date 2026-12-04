@@ -1,0 +1,52 @@
+# Because Laravel Go compiles its console commands directly into the ./app binary (replacing artisan), you can reuse the exact same image to run your web server, queue workers, and scheduler.
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      APP_KEY: "base64:YOUR_GENERATED_KEY_HERE"
+      APP_URL: "http://localhost:8080"
+      DB_CONNECTION: "pgsql"
+      DATABASE_URL: "postgres://laravel:secret@db:5432/laravel_go?sslmode=disable"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # Background Queue Worker (reuses the compiled binary)
+  worker:
+    build: .
+    command: ["./app", "queue:work"]
+    environment:
+      APP_KEY: "base64:YOUR_GENERATED_KEY_HERE"
+      DATABASE_URL: "postgres://laravel:secret@db:5432/laravel_go?sslmode=disable"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - app
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: laravel_go
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel -d laravel_go"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

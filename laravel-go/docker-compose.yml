@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_KEY: "base64:YOUR_GENERATED_KEY_HERE"
+      APP_URL: "http://localhost:8080"
+      DB_CONNECTION: "pgsql"
+      DATABASE_URL: "postgres://your_pg_user:your_pg_password@host.docker.internal:5432/your_db_name?sslmode=disable"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["./app", "queue:work"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_KEY: "base64:YOUR_GENERATED_KEY_HERE"
+      DB_CONNECTION: "pgsql"
+      DATABASE_URL: "postgres://your_pg_user:your_pg_password@host.docker.internal:5432/your_db_name?sslmode=disable"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
