@@ -1,15 +1,56 @@
 services:
-  app1:
-    image: hypervel/php:8.4-swoole-v6.0-alpine
-    working_dir: /var/www/html
+  app-one:
+    image: hyperf/hyperf:8.3-alpine-v3.19-swoole-v6
+    container_name: hypervel_app_one
+    working_dir: /data/project
     volumes:
-      - .:/var/www/html
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    command: php artisan server:watch --host=0.0.0.0 --port=9501
+      - ./app-one:/data/project
+    ports:
+      - "9501:9501"
+    tty: true
+    stdin_open: true
+    entrypoint: /bin/sh
+    depends_on:
+      - redis
     networks:
-      - local-dev
+      - default
+      - postgres_net
+
+  app-two:
+    image: hyperf/hyperf:8.3-alpine-v3.19-swoole-v6
+    container_name: hypervel_app_two
+    working_dir: /data/project
+    volumes:
+      - ./app-two:/data/project
+    ports:
+      - "9502:9501"
+    tty: true
+    stdin_open: true
+    entrypoint: /bin/sh
+    depends_on:
+      - redis
+    networks:
+      - default
+      - postgres_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: hypervel_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - default
+
+volumes:
+  redis_data:
 
 networks:
-  local-dev:
+  default:
+  postgres_net:
     external: true
+    name: postgres_network # <-- Replace with your Postgres network name
+
+# (Note: If your Postgres container is only on the default bridge network, 
+# you can skip the networks: blocks entirely and use host.docker.internal as your database host instead.)
