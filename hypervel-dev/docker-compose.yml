@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SWOOLE_WORKER_NUM: 2
+    volumes:
+      - ./storage:/var/www/html/storage
+    ports:
+      - "127.0.0.1:9501:9501"
+    healthcheck:
+      test: ["CMD", "php", "artisan", "health:check"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command: php artisan queue:work --sleep=3 --tries=3
+    volumes:
+      - ./storage:/var/www/html/storage
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command: php artisan schedule:work
+    volumes:
+      - ./storage:/var/www/html/storage
