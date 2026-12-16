@@ -1,0 +1,6 @@
+LOAD DATABASE
+     FROM mysql://pgloader_user:password@localhost/source_db
+     INTO postgresql://postgres:password@localhost/target_db
+WITH include drop, create tables, create indexes, reset sequences
+CAST type tinyint to boolean using tinyint-to-boolean,
+     type int when unsigned to bigint drop typemod;

@@ -1,0 +1,8 @@
+services:
+  pgloader:
+    image: dimitri/pgloader:latest
+    container_name: pgloader-migration
+    network_mode: host
+    volumes:
+    - .:/data
+    command: pgloader /data/migrate.load
