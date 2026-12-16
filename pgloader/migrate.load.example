@@ -1,7 +1,14 @@
 LOAD DATABASE
-     FROM mysql://pgloader_user:password@localhost/source_db
-     INTO postgresql://postgres:password@localhost/target_db
+     FROM mysql://pgloader_user:pgloader@localhost:3306/my_mysql_database
+     INTO postgresql://postgres:postgres@localhost:5432/my_pgsql_database
+
 WITH include drop, create tables, create indexes, reset sequences
+
 CAST type tinyint when (= 1 precision) to boolean drop typemod using tinyint-to-boolean,
      type tinyint to smallint drop typemod,
-     type int when unsigned to bigint drop typemod;
+     type int when unsigned to bigint drop typemod
+
+BEFORE LOAD DO
+     $$ DROP SCHEMA IF EXISTS my_mysql_database CASCADE; $$
+
+ALTER SCHEMA 'my_mysql_database' RENAME TO 'public';
