@@ -1,0 +1,31 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: ${MYSQL_CONTAINER_NAME:-mysql-8}
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:${MYSQL_DATA_PATH:-/var/lib/mysql}
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$${MYSQL_ROOT_PASSWORD}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mysql_network
+
+volumes:
+  mysql_data:
+    driver: local
+    name: ${MYSQL_VOLUME_NAME:-mysql_data}
+
+networks:
+  mysql_network:
+    driver: bridge
+    name: ${MYSQL_NETWORK_NAME:-mysql_network}

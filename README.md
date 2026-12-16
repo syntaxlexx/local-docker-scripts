@@ -5,6 +5,7 @@ Compose files for local development or a personal cloud server. Each directory h
 ## Services
 
 - **[PostgreSQL 18](https://www.postgresql.org/)** (`postgres-18`) — Relational database for application data.
+- **[MySQL 8](https://www.mysql.com/)** (`mysql-8`) — Relational database for application data.
 - **[Typesense](https://typesense.org/)** (`typesense`) — Search engine for fast, typo-tolerant search.
 - **[Immich](https://immich.app/)** (`immich`) — Self-hosted photo and video library, with backups from the phone apps.
 - **[Jellyfin](https://jellyfin.org/)** (`jellyfin`) — Media server for films and TV shows.
