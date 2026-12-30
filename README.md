@@ -8,6 +8,7 @@ Compose files for local development or a personal cloud server. Each directory h
 - **[MySQL 8](https://www.mysql.com/)** (`mysql-8`) — Relational database for application data.
 - **[Typesense](https://typesense.org/)** (`typesense`) — Search engine for fast, typo-tolerant search.
 - **[Convex](https://www.convex.dev/)** (`convex`) — Self-hosted reactive backend with a dashboard, API on port 3210, and HTTP actions on 3211.
+- **[Appwrite](https://appwrite.io/)** (`appwrite`) — Self-hosted backend with a Console, API, Auth, Databases, Storage, Functions, and Realtime on port 8080.
 - **[Immich](https://immich.app/)** (`immich`) — Self-hosted photo and video library, with backups from the phone apps.
 - **[Jellyfin](https://jellyfin.org/)** (`jellyfin`) — Media server for films and TV shows.
 - **[Uptime Kuma](https://uptime.kuma.pet/)** (`uptime-kuma`) — Uptime monitoring for sites and services.
