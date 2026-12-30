@@ -7,8 +7,8 @@ services:
     stop_grace_period: 10s
     stop_signal: SIGINT
     ports:
-      - "${CONVEX_PORT:-3210}:3210"
-      - "${CONVEX_SITE_PROXY_PORT:-3211}:3211"
+      - "127.0.0.1:${BACKEND_PORT:-3210}:3210"
+      - "127.0.0.1:${ACTIONS_PORT:-3211}:3211"
     volumes:
       - convex_data:/convex/data
     environment:
@@ -25,9 +25,9 @@ services:
       - AWS_S3_FORCE_PATH_STYLE
       - AWS_SECRET_ACCESS_KEY
       - AWS_SESSION_TOKEN
-      - CONVEX_CLOUD_ORIGIN=${CONVEX_CLOUD_ORIGIN:-http://127.0.0.1:${CONVEX_PORT:-3210}}
+      - CONVEX_CLOUD_ORIGIN=${API_DOMAIN:-http://127.0.0.1:${BACKEND_PORT:-3210}}
+      - CONVEX_SITE_ORIGIN=${ACTIONS_DOMAIN:-http://127.0.0.1:${ACTIONS_PORT:-3211}}
       - CONVEX_RELEASE_VERSION_DEV
-      - CONVEX_SITE_ORIGIN=${CONVEX_SITE_ORIGIN:-http://127.0.0.1:${CONVEX_SITE_PROXY_PORT:-3211}}
       - DATABASE_URL
       - DISABLE_BEACON
       # Set to false if you want the Prometheus-compatible /metrics endpoint
@@ -37,6 +37,7 @@ services:
       - DO_NOT_REQUIRE_SSL
       - HTTP_SERVER_TIMEOUT_SECONDS
       - INSTANCE_NAME=${INSTANCE_NAME:-convex-self-hosted}
+      # openssl rand -hex 32
       - INSTANCE_SECRET
       - MYSQL_URL
       - POSTGRES_URL
@@ -57,6 +58,10 @@ services:
       start_period: 10s
     networks:
       - convex_network
+    deploy:
+      resources:
+        limits:
+          memory: ${BACKEND_MAX_MEMORY:-1536M}
 
   dashboard:
     # Change this to :${REV} if you want to pin to a specific version
@@ -66,14 +71,18 @@ services:
     stop_grace_period: 10s
     stop_signal: SIGINT
     ports:
-      - "${CONVEX_DASHBOARD_PORT:-6791}:6791"
+      - "127.0.0.1:${DASHBOARD_PORT:-6791}:6791"
     environment:
-      - NEXT_PUBLIC_DEPLOYMENT_URL=${NEXT_PUBLIC_DEPLOYMENT_URL:-http://127.0.0.1:${CONVEX_PORT:-3210}}
+      - NEXT_PUBLIC_DEPLOYMENT_URL=${API_DOMAIN:-http://127.0.0.1:${BACKEND_PORT:-3210}}
       - NEXT_PUBLIC_ADMIN_KEY
       - NEXT_PUBLIC_SKIP_LOGIN
     depends_on:
       backend:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: ${DASHBOARD_MAX_MEMORY:-384M}
     networks:
       - convex_network
 
